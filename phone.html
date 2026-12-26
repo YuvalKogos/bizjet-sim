@@ -22,7 +22,7 @@ button.c.act{background:linear-gradient(#ffc45e,#f0a020);color:#0b1a2a}
 #rud{background:#0b1218;border:1px solid #ffffff33;border-radius:12px;box-shadow:inset 0 2px 6px #000}
 #rudK{position:absolute;top:5px;bottom:5px;width:22%;left:39%;border-radius:9px;background:linear-gradient(#4f93cc,#2f6ea3);box-shadow:0 2px 3px #000a}
 #rudT{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;pointer-events:none;direction:rtl}
-#disp{background:#0b1218;border:1px solid #ffffff33;border-radius:12px;overflow:hidden;box-shadow:inset 0 2px 6px #000;direction:ltr}#disp>*{position:absolute;inset:0;width:100%;height:100%;display:none}#hudv{object-fit:cover;background:#000}#hudw{align-items:center;justify-content:center;font-size:13px;direction:rtl;pointer-events:none}
+#att{background:#0b1218;border:1px solid #ffffff33;border-radius:12px;overflow:hidden;box-shadow:inset 0 2px 6px #000}
 #att::before{content:"";position:absolute;left:10%;right:10%;top:50%;height:1px;background:#fff3}#att::after{content:"";position:absolute;top:10%;bottom:10%;left:50%;width:1px;background:#fff3}
 #ball{position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px;border-radius:50%;background:#ffb43a;box-shadow:0 0 0 3px #0b1218}
 #top{display:flex;align-items:center;gap:7px;direction:rtl;font-size:12px;white-space:nowrap}
@@ -48,9 +48,9 @@ button.c.s{font-size:11px;line-height:1.15;direction:rtl}
   <path d="M30 70Q30 14 92 14Q154 14 154 70V236H690V70Q690 14 752 14Q814 14 814 70V300Q814 372 742 372H102Q30 372 30 300Z" fill="url(#yg)" stroke="#6a727c" stroke-width="3"/>
   <path d="M30 70Q30 14 92 14Q154 14 154 70V236H30Z M690 70Q690 14 752 14Q814 14 814 70V236H690Z" fill="url(#gr)"/><path d="M30 70Q30 14 92 14Q154 14 154 70V236H30Z M690 70Q690 14 752 14Q814 14 814 70V236H690Z" fill="url(#rib)"/>
   <path d="M40 76Q40 26 92 24M700 76Q700 26 752 24" stroke="#ffffff22" stroke-width="3" fill="none"/>
-  <path d="M236 236V52Q236 16 272 16H572Q608 16 608 52V236" fill="url(#hub)" stroke="#6a727c" stroke-width="3"/>
-  <path d="M154 236H236M608 236H690" stroke="#6a727c" stroke-width="3"/>
-  <circle cx="170" cy="252" r="5" fill="#111"/><circle cx="674" cy="252" r="5" fill="#111"/>
+  <path d="M286 236V68Q286 40 316 40H528Q558 40 558 68V236" fill="url(#hub)" stroke="#6a727c" stroke-width="3"/>
+  <path d="M154 236H286M558 236H690" stroke="#6a727c" stroke-width="3"/>
+  <circle cx="170" cy="252" r="5" fill="#111"/><circle cx="674" cy="252" r="5" fill="#111"/><circle cx="300" cy="54" r="4" fill="#111"/><circle cx="544" cy="54" r="4" fill="#111"/>
  </svg>
  <!-- left horn: throttle. cross bar: brakes, rudder, camera. right horn: flaps and gear. hub: status and tilt indicator -->
  <div class="c" id="thr" style="left:5.2%;top:8%;width:6.6%;height:50%"><div id="thrF"></div><div id="thrK"></div><div id="thrT">מצערת</div><div id="thrV">0%</div></div>
@@ -62,23 +62,16 @@ button.c.s{font-size:11px;line-height:1.15;direction:rtl}
  <button class="c" data-a="flapUp" style="left:83.5%;top:7%;width:11%;height:15%">מדפים ▲</button>
  <button class="c" data-a="flapDn" style="left:83.5%;top:24.5%;width:11%;height:15%">מדפים ▼</button>
  <button class="c" data-a="gear" style="left:83.5%;top:42%;width:11%;height:15%">כן נסע</button>
- <div class="c" id="top" style="left:29.5%;top:5.2%;width:34.6%;height:6.4%"><span id="dot"></span><span id="st">לא מחובר</span><span id="tele"></span></div>
- <!-- one display slot, four views: tilt ball, horizon, HUD picture from the game, moving map. Tap it to switch. -->
- <div class="c" id="disp" style="left:29.2%;top:12.3%;width:35.5%;height:45.6%">
-  <div id="att"><div id="ball"></div></div>
-  <svg id="pfd" viewBox="0 0 220 130" preserveAspectRatio="none"></svg>
-  <video id="hudv" muted playsinline autoplay></video><div id="hudw">ממתין לתמונה מהמשחק…</div>
-  <svg id="map" viewBox="0 0 300 178" preserveAspectRatio="xMidYMid slice"><defs><clipPath id="mc"><rect width="300" height="178"/></clipPath></defs><g clip-path="url(#mc)"><g id="mapG"></g><circle cx="150" cy="118" r="70" fill="none" stroke="#fff8" stroke-dasharray="5 6"/><path d="M150 106l-10 24l10 -6l10 6z" fill="#fff" stroke="#000"/></g><rect width="300" height="20" fill="#000a"/><text id="mapT" x="6" y="15" font-size="12" fill="#fff" font-family="-apple-system,Arial,sans-serif" font-weight="700"></text><text id="mapD" x="294" y="15" font-size="12" fill="#ff6bf0" text-anchor="end" font-family="-apple-system,Arial,sans-serif" font-weight="700"></text><text x="294" y="172" font-size="10" fill="#fff" text-anchor="end" font-family="-apple-system,Arial,sans-serif">2.5 NM</text></svg>
- </div>
- <button class="c s" id="cal" style="left:65.4%;top:12.3%;width:5.9%;height:14%">מרכוז</button>
- <button class="c s" id="sens" style="left:65.4%;top:28%;width:5.9%;height:14%">רגישות</button>
- <button class="c s" id="view" style="left:65.4%;top:43.7%;width:5.9%;height:14.2%">תצוגה</button>
+ <div class="c" id="top" style="left:35.5%;top:13%;width:29%;height:8%"><span id="dot"></span><span id="st">לא מחובר</span><span id="tele"></span></div>
+ <div class="c" id="att" style="left:35.5%;top:23%;width:19%;height:34%"><div id="ball"></div></div>
+ <svg class="c" id="pfd" viewBox="0 0 160 130" preserveAspectRatio="none" style="left:35.5%;top:23%;width:19%;height:34%;display:none;border-radius:12px;border:1px solid #ffffff33;direction:ltr"></svg>
+ <button class="c s" id="cal" style="left:55.5%;top:23%;width:9%;height:15.5%">מרכוז</button>
+ <button class="c s" id="sens" style="left:55.5%;top:41.5%;width:9%;height:15.5%">רגישות</button>
 </div>
 <div id="turn">סובב את הטלפון לרוחב והחזק אותו בשתי ידיים, כמו הגה</div>
 <div id="ov"><div><h1>הגה למטוס</h1><p id="ovp">החזק את הטלפון לרוחב בשתי ידיים, בתנוחה נוחה, ולחץ על הכפתור. התנוחה הזאת תהיה מצב ההגאים המרכזי.</p><button id="go">הפעל הגה</button></div></div>
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script>
-<script type="module">
-import {worldMap} from './cockpit.js';
+<script>
 // Tilt yoke. Sends {p,r,y,th,b} about 50 times a second to the game, and one-shot actions {a}.
 const $=id=>document.getElementById(id),id=location.hash.slice(1),cl=(v,a,b)=>v<a?a:v>b?b:v,app=$('app');
 const S={p:0,r:0,y:0,th:0,b:false};let conn=null,raw=null,g=null,ref=null,started=false,wake=null,phys=90,rot=0;
@@ -88,12 +81,7 @@ const SENS=[{n:'נמוכה',p:45,r:55},{n:'בינונית',p:35,r:45},{n:'גבו
 let opt={inv:[0,0,0,0],trim:1,pfd:1};
 const ls=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:+v}catch(e){return d}},sv=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 sens=cl(ls('bizjet-sens',0),0,2);
-// which view the display shows. Without flight data enabled in the game's settings only the tilt ball is available.
-const VIEWS=['pfd','hud','map','tilt'],VN={pfd:'אופק',hud:'HUD',map:'מפה',tilt:'הטיה'};let view='pfd',hasVideo=false;try{const v=localStorage.getItem('bizjet-view');if(VIEWS.includes(v))view=v}catch(e){}
-function showView(){const v=opt.pfd?view:'tilt';$('att').style.display=v=='tilt'?'block':'none';$('pfd').style.display=v=='pfd'?'block':'none';$('map').style.display=v=='map'?'block':'none';$('hudv').style.display=v=='hud'?'block':'none';$('hudw').style.display=v=='hud'&&!hasVideo?'flex':'none';
- $('view').innerHTML='תצוגה<br>'+VN[v];$('view').style.display=opt.pfd?'':'none';if(conn&&conn.open)conn.send({v})}
-function nextView(){if(!opt.pfd)return;view=VIEWS[(VIEWS.indexOf(view)+1)%VIEWS.length];sv('bizjet-view',view);showView()}
-function applyOpt(){$('trU').style.display=$('trD').style.display=opt.trim?'':'none';$('thr').style.width=opt.trim?'6.6%':'8%';$('thr').style.left=opt.trim?'5.2%':'7%';showView()}
+function applyOpt(){$('trU').style.display=$('trD').style.display=opt.trim?'':'none';$('thr').style.width=opt.trim?'6.6%':'8%';$('thr').style.left=opt.trim?'5.2%':'7%';$('pfd').style.display=opt.pfd?'':'none';$('att').style.display=opt.pfd?'none':''}
 const status=(t,on)=>{$('st').textContent=t;$('dot').className=on?'on':''};
 if(!id)$('ovp').textContent='פתח את הדף הזה דרך סריקת הקוד שמופיע במשחק ("חיבור אייפון כשלט").';
 const pageAngle=()=>{const a=(screen.orientation&&screen.orientation.angle!=null?screen.orientation.angle:window.orientation)||0;return(a+360)%360};
@@ -114,12 +102,11 @@ function tick(){if(g){const a=angles(),L=SENS[sens];if(!ref)ref=a;let dp=a.pitch
   // dead zone around the centre, then a soft curve so small tilts give fine control
   const shape=v=>{const m=Math.abs(v);if(m<.07)return 0;const u=(m-.07)/.93;return Math.sign(v)*u*(.45+.55*u)};
   // leaning the top of the phone away from you pushes the nose down; leaning it back towards you pulls the nose up
-  S.p=(opt.inv[0]?1:-1)*shape(cl(dp/L.p,-1,1));S.r=(opt.inv[1]?-1:1)*shape(cl((a.roll-ref.roll)/L.r,-1,1));const b=$('disp');$('ball').style.transform=`translate(${S.r*(b.clientWidth/2-16)}px,${S.p*(b.clientHeight/2-16)}px)`}
+  S.p=(opt.inv[0]?1:-1)*shape(cl(dp/L.p,-1,1));S.r=(opt.inv[1]?-1:1)*shape(cl((a.roll-ref.roll)/L.r,-1,1));const b=$('att');$('ball').style.transform=`translate(${S.r*(b.clientWidth/2-16)}px,${S.p*(b.clientHeight/2-16)}px)`}
  if(conn&&conn.open)conn.send({p:+S.p.toFixed(3),r:+S.r.toFixed(3),y:+((opt.inv[2]?-1:1)*S.y).toFixed(3),th:+(opt.inv[3]?1-S.th:S.th).toFixed(3),b:S.b,tr:trim})}
 $('cal').addEventListener('pointerdown',()=>{if(g)ref=angles()});
 // trim: hold a button to trim the nose up or down
 document.querySelectorAll('[data-t]').forEach(b=>{b.addEventListener('pointerdown',e=>{b.setPointerCapture(e.pointerId);trim=+b.dataset.t;b.classList.add('act')});for(const ev of['pointerup','pointercancel'])b.addEventListener(ev,()=>{trim=0;b.classList.remove('act')})});
-$('view').addEventListener('pointerdown',nextView);$('disp').addEventListener('pointerdown',nextView);
 const showSens=()=>$('sens').innerHTML='רגישות<br>'+SENS[sens].n;$('sens').addEventListener('pointerdown',()=>{sens=(sens+1)%3;sv('bizjet-sens',sens);showSens()});showSens();
 // touch position inside a control, in the yoke's own (unrotated) axes: fx 0..1 left to right, fy 0..1 bottom to top
 function local(e,el){const t=-rot*Math.PI/180,x=e.clientX-innerWidth/2,y=e.clientY-innerHeight/2,lx=x*Math.cos(t)-y*Math.sin(t)+app.offsetWidth/2,ly=x*Math.sin(t)+y*Math.cos(t)+app.offsetHeight/2;
@@ -134,18 +121,16 @@ const brk=$('brk');brk.addEventListener('pointerdown',e=>{brk.setPointerCapture(
 document.querySelectorAll('[data-a]').forEach(b=>b.addEventListener('pointerdown',()=>{if(conn&&conn.open)conn.send({a:b.dataset.a});b.classList.add('act');setTimeout(()=>b.classList.remove('act'),160)}));
 // small flight display: horizon with pitch and roll, speed, altitude and heading, drawn from what the game sends
 const T=(x,y,v,s,a,c)=>`<text x="${x}" y="${y}" font-size="${s}" text-anchor="${a||'middle'}" fill="${c||'#fff'}" font-family="-apple-system,Arial,sans-serif" font-weight="700">${v}</text>`;
-function drawPfd(d){const ho=62+cl(d.pi,-40,40)*2.2;let b=`<g transform="rotate(${-d.ro} 110 62)"><rect x="-300" y="-400" width="820" height="${ho+400}" fill="#2f7fd6"/><rect x="-300" y="${ho}" width="820" height="600" fill="#7a5a2c"/><path d="M-300 ${ho}H520" stroke="#fff" stroke-width="1.5"/>`;
- for(const a of[-20,-10,10,20])b+=`<path d="M94 ${ho-a*2.2}H126" stroke="#fff" stroke-width="1.2"/>`+T(132,ho-a*2.2+3,Math.abs(a),8,'start');
- b+=`</g><path d="M78 62h22v5M142 62h-22v5" stroke="#ffe14a" stroke-width="3" fill="none"/><rect x="108" y="60" width="4" height="4" fill="#ffe14a"/>`;
- b+=`<rect x="4" y="50" width="46" height="24" rx="3" fill="#000c" stroke="#fff8"/>`+T(27,67,d.kt,14)+T(27,46,'kt',8)+`<rect x="166" y="50" width="50" height="24" rx="3" fill="#000c" stroke="#fff8"/>`+T(191,67,d.alt,13)+T(191,46,'ft',8);
- b+=`<rect x="82" y="108" width="56" height="18" rx="3" fill="#000c" stroke="#ff6bf0"/>`+T(110,121,String(Math.round(d.hdg)%360).padStart(3,'0')+'°',12,'middle','#ff6bf0')+`<rect x="86" y="3" width="48" height="16" rx="3" fill="#000a"/>`+T(110,15,(d.pi>=0?'+':'')+Math.round(d.pi)+'°',11);$('pfd').innerHTML=b}
-function drawMap(d){$('mapG').setAttribute('transform',`translate(150 118) scale(${70/4630}) rotate(${90-d.hdg}) matrix(0 -1 1 0 0 0) translate(${-d.x} ${-d.y})`);$('mapT').textContent='GS '+d.gs+'  '+String(Math.round(d.hdg)%360).padStart(3,'0')+'°';$('mapD').textContent='RW09 '+(Math.hypot(d.x+1500,d.y)/1852).toFixed(1)+' NM'}
+function drawPfd(d){const ho=62+cl(d.pi,-40,40)*2.2;let b=`<g transform="rotate(${-d.ro} 80 62)"><rect x="-200" y="-300" width="560" height="${ho+300}" fill="#2f7fd6"/><rect x="-200" y="${ho}" width="560" height="500" fill="#7a5a2c"/><path d="M-200 ${ho}H360" stroke="#fff" stroke-width="1.5"/>`;
+ for(const a of[-20,-10,10,20])b+=`<path d="M66 ${ho-a*2.2}H94" stroke="#fff" stroke-width="1.2"/>`+T(100,ho-a*2.2+3,Math.abs(a),8,'start');
+ b+=`</g><path d="M52 62h20v5M108 62h-20v5" stroke="#ffe14a" stroke-width="3" fill="none"/><rect x="78" y="60" width="4" height="4" fill="#ffe14a"/>`;
+ b+=`<rect x="2" y="50" width="40" height="24" rx="3" fill="#000c" stroke="#fff8"/>`+T(22,67,d.kt,14)+T(22,46,'kt',8)+`<rect x="114" y="50" width="44" height="24" rx="3" fill="#000c" stroke="#fff8"/>`+T(136,67,d.alt,13)+T(136,46,'ft',8);
+ b+=`<rect x="52" y="108" width="56" height="18" rx="3" fill="#000c" stroke="#ff6bf0"/>`+T(80,121,String(Math.round(d.hdg)%360).padStart(3,'0')+'°',12,'middle','#ff6bf0')+`<rect x="56" y="3" width="48" height="16" rx="3" fill="#000a"/>`+T(80,15,(d.pi>=0?'+':'')+Math.round(d.pi)+'°',11);$('pfd').innerHTML=b}
 function onData(d){if(!d)return;if(d.c){const o={inv:d.c.slice(0,4),trim:d.c[4],pfd:d.c[5]};if(JSON.stringify(o)!=JSON.stringify(opt)){opt=o;applyOpt()}}
- if(d.kt!=null){$('tele').textContent=opt.pfd&&view!='tilt'?(opt.trim&&d.tr!=null?'קיזוז '+d.tr:''):d.kt+' kt · '+d.alt+' ft';if(opt.pfd&&d.pi!=null){if(view=='pfd')drawPfd(d);else if(view=='map'&&d.x!=null)drawMap(d)}}
+ if(d.kt!=null){$('tele').textContent=opt.pfd?(opt.trim&&d.tr!=null?'קיזוז '+d.tr:''):d.kt+' kt · '+d.alt+' ft';if(opt.pfd&&d.pi!=null)drawPfd(d)}
  if(d.th!=null){const th=opt.inv[3]?1-d.th:d.th;if(Math.abs(th-S.th)>.03&&!thrOn){S.th=th;showThr()}}}
 function connect(){if(!id||!window.Peer){status(id?'אין חיבור לשירות הצימוד':'אין קוד צימוד',false);return}status('מתחבר…',false);const peer=new Peer();
- peer.on('call',c=>{c.answer();c.on('stream',s=>{const v=$('hudv');v.srcObject=s;hasVideo=true;v.play().catch(()=>{});showView()});c.on('close',()=>{hasVideo=false;showView()})});
- peer.on('open',()=>{conn=peer.connect(id,{serialization:'json'});conn.on('open',()=>{status('מחובר',true);showView()});
+ peer.on('open',()=>{conn=peer.connect(id,{serialization:'json'});conn.on('open',()=>status('מחובר',true));
   conn.on('data',onData);
   conn.on('close',()=>{status('נותק. מתחבר מחדש…',false);setTimeout(connect,1500)})});
  peer.on('error',()=>{status('המשחק לא נמצא',false);setTimeout(()=>{try{peer.destroy()}catch(e){}connect()},3000)})}
@@ -154,8 +139,8 @@ $('go').addEventListener('click',async()=>{try{if(typeof DeviceMotionEvent!='und
  try{wake=await navigator.wakeLock.request('screen')}catch(e){}});
 document.addEventListener('visibilitychange',async()=>{if(!document.hidden&&started)try{wake=await navigator.wakeLock.request('screen')}catch(e){}});
 document.addEventListener('gesturestart',e=>e.preventDefault());
-const pa0=pageAngle();phys=pa0==270?270:90;layout();$('mapG').innerHTML=worldMap();applyOpt();drawPfd({pi:0,ro:0,kt:0,alt:0,hdg:90});drawMap({x:-1395,y:0,hdg:90,gs:0});
-window.__phone={S,nextView,get view(){return view},onData,get trim(){return trim},onMotion,tick,layout,local,get rot(){return rot},get phys(){return phys},start(){started=true;addEventListener('devicemotion',onMotion);$('ov').style.display='none'}};
+const pa0=pageAngle();phys=pa0==270?270:90;layout();applyOpt();drawPfd({pi:0,ro:0,kt:0,alt:0,hdg:90});
+window.__phone={S,onData,get trim(){return trim},onMotion,tick,layout,local,get rot(){return rot},get phys(){return phys},start(){started=true;addEventListener('devicemotion',onMotion);$('ov').style.display='none'}};
 </script>
 </body>
 </html>
