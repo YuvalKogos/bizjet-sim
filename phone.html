@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="he">
+<head>
+<meta charset="utf-8">
+<title>שלט למטוס</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none;touch-action:none;background:#0b1a2a;color:#fff;font-family:-apple-system,Heebo,Arial,sans-serif}
+#app{position:fixed;inset:0;padding:max(10px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));display:grid;grid-template-columns:96px 1fr 210px;grid-template-rows:auto 1fr;gap:10px;direction:ltr}
+#top{grid-column:1/4;display:flex;align-items:center;gap:12px;direction:rtl;font-size:15px}
+#dot{width:12px;height:12px;border-radius:50%;background:#e04545;flex:none}#dot.on{background:#4ee06a}
+#st{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#tele{direction:ltr;font-weight:700;font-variant-numeric:tabular-nums}
+button{font:700 16px -apple-system,Heebo,Arial,sans-serif;color:#fff;background:#1d4263;border:1px solid #fff4;border-radius:12px;touch-action:none}
+button.act{background:#ffb43a;color:#0b1a2a}#cal,#inv{padding:6px 12px;font-size:14px}
+#thr{position:relative;background:#10263a;border:1px solid #fff3;border-radius:14px;overflow:hidden}#thrF{position:absolute;left:0;right:0;bottom:0;background:#ffb43a;height:0}
+#thrT{position:absolute;left:0;right:0;top:8px;text-align:center;font-size:13px;font-weight:700;pointer-events:none;text-shadow:0 1px 3px #000}#thrV{position:absolute;left:0;right:0;bottom:8px;text-align:center;font-size:18px;font-weight:700;pointer-events:none;text-shadow:0 1px 3px #000}
+#mid{display:flex;flex-direction:column;gap:10px;min-width:0}
+#att{flex:1;position:relative;background:#10263a;border:1px solid #fff3;border-radius:14px;overflow:hidden;min-height:0}
+#att i{position:absolute;left:50%;top:50%;width:1px;height:1px}#att i::before{content:"";position:absolute;left:-60px;top:0;width:120px;height:1px;background:#fff3}#att i::after{content:"";position:absolute;top:-60px;left:0;height:120px;width:1px;background:#fff3}
+#ball{position:absolute;left:50%;top:50%;width:34px;height:34px;margin:-17px;border-radius:50%;background:#ffb43a;box-shadow:0 0 0 3px #0b1a2a}
+#attT{position:absolute;left:0;right:0;bottom:6px;text-align:center;font-size:12px;opacity:.8;direction:rtl}
+#rud{position:relative;height:54px;background:#10263a;border:1px solid #fff3;border-radius:14px}#rudK{position:absolute;top:5px;bottom:5px;width:70px;left:calc(50% - 35px);border-radius:10px;background:#3d7fb5}
+#rudT{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;pointer-events:none}
+#btn{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1.5fr 1fr 1fr;gap:8px;direction:rtl}#brk{grid-column:1/3;background:#8a2020;font-size:19px}
+#ov{position:fixed;inset:0;background:#0b1a2af2;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;direction:rtl}
+#ov div{max-width:460px}#ov h1{margin:0 0 8px;font-size:26px}#ov p{margin:0 0 18px;font-size:16px;line-height:1.5;opacity:.92}#go{padding:14px 44px;font-size:20px;background:#ffb43a;color:#0b1a2a;border:0}
+@media (orientation:portrait){#app{grid-template-columns:72px 1fr 132px}#btn{grid-template-columns:1fr;grid-template-rows:repeat(5,1fr)}#brk{grid-column:1}}
+</style>
+</head>
+<body>
+<div id="app">
+ <div id="top"><span id="dot"></span><span id="st">לא מחובר</span><span id="tele"></span><button id="inv">היפוך הטיה</button><button id="cal">מרכוז</button></div>
+ <div id="thr"><div id="thrF"></div><div id="thrT">מצערת</div><div id="thrV">0%</div></div>
+ <div id="mid"><div id="att"><i></i><div id="ball"></div><div id="attT">הטה את הטלפון: קדימה ואחורה לעלרוד, לצדדים לגלגול</div></div><div id="rud"><div id="rudK"></div><div id="rudT">הגה כיוון</div></div></div>
+ <div id="btn"><button id="brk">בלמים וספוילרים</button><button data-a="flapDn">מדפים ▼</button><button data-a="flapUp">מדפים ▲</button><button data-a="gear">כן נסע</button><button data-a="cam">מצלמה</button></div>
+</div>
+<div id="ov"><div><h1>שלט למטוס</h1><p id="ovp">החזק את הטלפון לרוחב, בתנוחה נוחה, ולחץ על הכפתור. התנוחה הזאת תהיה מצב ההגאים המרכזי.</p><button id="go">הפעל שלט</button></div></div>
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script>
+<script>
+// Tilt controller. Sends {p,r,y,th,b} about 50 times a second to the game, and one-shot actions {a}.
+const $=id=>document.getElementById(id),id=location.hash.slice(1),cl=(v,a,b)=>v<a?a:v>b?b:v;
+const S={p:0,r:0,y:0,th:0,b:false},PITCH_RANGE=25,ROLL_RANGE=35;let conn=null,g=null,ref=null,started=false,wake=null,flip=1;try{flip=localStorage.getItem('bizjet-flip')=='1'?-1:1}catch(e){}
+const status=(t,on)=>{$('st').textContent=t;$('dot').className=on?'on':''};
+if(!id)$('ovp').textContent='פתח את הדף הזה דרך סריקת הקוד שמופיע במשחק ("חיבור אייפון").';
+// gravity direction in screen axes: right, up, out of the screen. iOS reports gravity itself; Android reports the opposite sign.
+const android=/Android/i.test(navigator.userAgent);
+function onMotion(e){const a=e.accelerationIncludingGravity;if(!a||a.x==null)return;const k=android?-1:1,n=Math.hypot(a.x,a.y,a.z)||1,x=k*a.x/n,y=k*a.y/n,z=k*a.z/n;
+ const o=(screen.orientation&&screen.orientation.angle!=null?screen.orientation.angle:window.orientation)||0;
+ g=o==90?{r:-y,u:x,z}:o==270||o==-90?{r:y,u:-x,z}:o==180?{r:-x,u:-y,z}:{r:x,u:y,z}}
+// roll: how far the right edge drops; pitch: how far the screen leans back from upright
+const angles=()=>({roll:Math.asin(cl(g.r,-1,1))*57.3,pitch:Math.atan2(-g.z,-g.u)*57.3});
+function tick(){if(g){const a=angles();if(!ref)ref=a;let dp=a.pitch-ref.pitch;if(dp>180)dp-=360;if(dp<-180)dp+=360;const dz=v=>Math.abs(v)<.04?0:(v-Math.sign(v)*.04)/.96;
+  S.p=flip*dz(cl(dp/PITCH_RANGE,-1,1));S.r=flip*dz(cl((a.roll-ref.roll)/ROLL_RANGE,-1,1));const b=$('att'),w=b.clientWidth/2-22,h=b.clientHeight/2-22;$('ball').style.transform=`translate(${S.r*w}px,${S.p*h}px)`}
+ if(conn&&conn.open)conn.send({p:+S.p.toFixed(3),r:+S.r.toFixed(3),y:+S.y.toFixed(3),th:+S.th.toFixed(3),b:S.b})}
+$('cal').addEventListener('click',()=>{if(g)ref=angles()});
+// in case a phone reports its landscape direction the other way round
+$('inv').addEventListener('click',()=>{flip=-flip;$('inv').classList.toggle('act',flip<0);try{localStorage.setItem('bizjet-flip',flip<0?'1':'0')}catch(e){}});$('inv').classList.toggle('act',flip<0);
+// throttle: drag up and down, stays where you leave it
+const thr=$('thr'),setThr=e=>{const r=thr.getBoundingClientRect();S.th=cl(1-(e.clientY-r.top)/r.height,0,1);$('thrF').style.height=S.th*100+'%';$('thrV').textContent=Math.round(S.th*100)+'%'};
+thr.addEventListener('pointerdown',e=>{thr.setPointerCapture(e.pointerId);setThr(e)});thr.addEventListener('pointermove',e=>{if(e.buttons||e.pointerType=='touch')setThr(e)});
+// rudder: drag sideways, springs back to centre
+const rud=$('rud'),setRud=v=>{S.y=v;$('rudK').style.left=`calc(${50+v*38}% - 35px)`};
+rud.addEventListener('pointerdown',e=>{rud.setPointerCapture(e.pointerId);mv(e)});const mv=e=>{const r=rud.getBoundingClientRect();setRud(cl(((e.clientX-r.left)/r.width-.5)/.38,-1,1))};
+rud.addEventListener('pointermove',e=>{if(rud.hasPointerCapture(e.pointerId))mv(e)});for(const ev of['pointerup','pointercancel'])rud.addEventListener(ev,()=>setRud(0));
+const brk=$('brk');brk.addEventListener('pointerdown',e=>{brk.setPointerCapture(e.pointerId);S.b=true;brk.classList.add('act')});for(const ev of['pointerup','pointercancel'])brk.addEventListener(ev,()=>{S.b=false;brk.classList.remove('act')});
+document.querySelectorAll('[data-a]').forEach(b=>b.addEventListener('pointerdown',()=>{if(conn&&conn.open)conn.send({a:b.dataset.a});b.classList.add('act');setTimeout(()=>b.classList.remove('act'),160)}));
+function connect(){if(!id||!window.Peer){status(id?'אין חיבור לשירות הצימוד':'אין קוד צימוד',false);return}status('מתחבר…',false);const peer=new Peer();
+ peer.on('open',()=>{conn=peer.connect(id,{serialization:'json'});conn.on('open',()=>status('מחובר למשחק',true));
+  conn.on('data',d=>{if(d&&d.kt!=null)$('tele').textContent=d.kt+' kt · '+d.alt+' ft';if(d&&d.th!=null&&Math.abs(d.th-S.th)>.03&&!thr.matches(':active')){S.th=d.th;$('thrF').style.height=S.th*100+'%';$('thrV').textContent=Math.round(S.th*100)+'%'}});
+  conn.on('close',()=>{status('החיבור נותק. מתחבר מחדש…',false);setTimeout(connect,1500)})});
+ peer.on('error',()=>{status('המשחק לא נמצא. ודא שחלון החיבור פתוח במחשב.',false);setTimeout(()=>{try{peer.destroy()}catch(e){}connect()},3000)})}
+$('go').addEventListener('click',async()=>{try{if(typeof DeviceMotionEvent!='undefined'&&DeviceMotionEvent.requestPermission){const r=await DeviceMotionEvent.requestPermission();if(r!='granted'){$('ovp').textContent='הגישה לחיישני התנועה נדחתה. סגור את הלשונית, פתח אותה מחדש ואשר את הבקשה.';return}}}catch(e){}
+ addEventListener('devicemotion',onMotion);$('ov').style.display='none';ref=null;if(!started){started=true;setInterval(tick,20);connect()}
+ try{wake=await navigator.wakeLock.request('screen')}catch(e){}});
+document.addEventListener('visibilitychange',async()=>{if(!document.hidden&&started)try{wake=await navigator.wakeLock.request('screen')}catch(e){}});
+document.addEventListener('gesturestart',e=>e.preventDefault());
+window.__phone={S,get g(){return g},onMotion,tick,get ref(){return ref}};
+</script>
+</body>
+</html>
