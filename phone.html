@@ -76,9 +76,17 @@ button.c.s{font-size:11px;line-height:1.15;direction:rtl}
 </div>
 <div id="turn">סובב את הטלפון לרוחב והחזק אותו בשתי ידיים, כמו הגה</div>
 <div id="ov"><div><h1>הגה למטוס</h1><p id="ovp">החזק את הטלפון לרוחב בשתי ידיים, בתנוחה נוחה, ולחץ על הכפתור. התנוחה הזאת תהיה מצב ההגאים המרכזי.</p><button id="go">הפעל הגה</button></div></div>
+<script>/* if anything fails while loading, say so on screen instead of leaving a dead button */
+addEventListener("error",e=>{const p=document.getElementById("ovp");if(p&&e.message)p.textContent="שגיאה בטעינת הדף: "+e.message+". רענן את הדף, ואם זה חוזר שלח צילום מסך."});</script>
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script>
-<script type="module">
-import {worldMap} from './cockpit.js';
+<script>
+// This page is self-contained on purpose: it must keep working even if the game's other files are older or cached.
+// Top-down map of the game world in metres (same drawing as the cockpit map in cockpit.js).
+const shore=x=>800+120*Math.sin(x*.0011)+60*Math.sin(x*.0037);
+function worldMap(){let c='';for(let x=-26000;x<=26000;x+=250)c+=`${x} ${shore(x).toFixed(0)} `;const ns='vector-effect="non-scaling-stroke"';
+ let b=`<rect x="-40000" y="-40000" width="80000" height="80000" fill="#1d63b4"/><path d="M-26000 -40000L${c}L26000 -40000Z" fill="#3f7d3a"/><path d="M${c}" stroke="#e9dcae" stroke-width="4" fill="none" ${ns}/>`;
+ for(const[x,y,w,h]of[[-700,-1380,3000,1000],[-2500,330,1400,230],[1700,300,1000,220]])b+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#c9987f" opacity=".55"/>`;
+ return b+`<rect x="-470" y="-165" width="340" height="110" fill="#55585c"/><path d="M-1500 0H1500" stroke="#fff" stroke-width="5" ${ns}/><path d="M-1500 0H1500" stroke="#30343a" stroke-width="3" ${ns}/><circle cx="-300" cy="-150" r="60" fill="#fff"/>`}
 // Tilt yoke. Sends {p,r,y,th,b} about 50 times a second to the game, and one-shot actions {a}.
 const $=id=>document.getElementById(id),id=location.hash.slice(1),cl=(v,a,b)=>v<a?a:v>b?b:v,app=$('app');
 const S={p:0,r:0,y:0,th:0,b:false};let conn=null,raw=null,g=null,ref=null,started=false,wake=null,phys=90,rot=0;
