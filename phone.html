@@ -28,7 +28,7 @@ button.c.act{background:linear-gradient(#ffc45e,#f0a020);color:#0b1a2a}
 #top{display:flex;align-items:center;gap:7px;direction:rtl;font-size:12px;white-space:nowrap}
 #dot{width:10px;height:10px;border-radius:50%;background:#e04545;flex:none}#dot.on{background:#4ee06a}
 #st{flex:1;overflow:hidden;text-overflow:ellipsis}#tele{direction:ltr;font-weight:700;font-variant-numeric:tabular-nums}
-#cal,#inv{font-size:12px}
+button.c.s{font-size:11px;line-height:1.15;direction:rtl}
 #ov{position:fixed;inset:0;background:#0a1016f2;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;direction:rtl;z-index:5}
 #ov div{max-width:460px}#ov h1{margin:0 0 8px;font-size:26px}#ov p{margin:0 0 18px;font-size:16px;line-height:1.5;opacity:.92}
 #go{font:700 20px -apple-system,Heebo,Arial,sans-serif;padding:14px 44px;background:#ffb43a;color:#0b1a2a;border:0;border-radius:12px}
@@ -61,9 +61,11 @@ button.c.act{background:linear-gradient(#ffc45e,#f0a020);color:#0b1a2a}
  <button class="c" data-a="flapDn" style="left:83.5%;top:24.5%;width:11%;height:15%">מדפים ▼</button>
  <button class="c" data-a="gear" style="left:83.5%;top:42%;width:11%;height:15%">כן נסע</button>
  <div class="c" id="top" style="left:35.5%;top:13%;width:29%;height:8%"><span id="dot"></span><span id="st">לא מחובר</span><span id="tele"></span></div>
- <div class="c" id="att" style="left:35.5%;top:23%;width:18%;height:34%"><div id="ball"></div></div>
- <button class="c" id="cal" style="left:55%;top:23%;width:9.5%;height:15.5%">מרכוז</button>
- <button class="c" id="inv" style="left:55%;top:41.5%;width:9.5%;height:15.5%">היפוך הטיה</button>
+ <div class="c" id="att" style="left:35.5%;top:23%;width:12%;height:34%"><div id="ball"></div></div>
+ <button class="c s" id="cal" style="left:48.3%;top:23%;width:7.8%;height:15.5%">מרכוז</button>
+ <button class="c s" id="sens" style="left:56.7%;top:23%;width:7.8%;height:15.5%">רגישות</button>
+ <button class="c s" id="invP" style="left:48.3%;top:41.5%;width:7.8%;height:15.5%">היפוך עלרוד</button>
+ <button class="c s" id="invR" style="left:56.7%;top:41.5%;width:7.8%;height:15.5%">היפוך גלגול</button>
 </div>
 <div id="turn">סובב את הטלפון לרוחב והחזק אותו בשתי ידיים, כמו הגה</div>
 <div id="ov"><div><h1>הגה למטוס</h1><p id="ovp">החזק את הטלפון לרוחב בשתי ידיים, בתנוחה נוחה, ולחץ על הכפתור. התנוחה הזאת תהיה מצב ההגאים המרכזי.</p><button id="go">הפעל הגה</button></div></div>
@@ -71,8 +73,11 @@ button.c.act{background:linear-gradient(#ffc45e,#f0a020);color:#0b1a2a}
 <script>
 // Tilt yoke. Sends {p,r,y,th,b} about 50 times a second to the game, and one-shot actions {a}.
 const $=id=>document.getElementById(id),id=location.hash.slice(1),cl=(v,a,b)=>v<a?a:v>b?b:v,app=$('app');
-const S={p:0,r:0,y:0,th:0,b:false},PITCH_RANGE=25,ROLL_RANGE=35;let conn=null,raw=null,g=null,ref=null,started=false,wake=null,flip=1,phys=90,rot=0;
-try{flip=localStorage.getItem('bizjet-flip')=='1'?-1:1}catch(e){}
+const S={p:0,r:0,y:0,th:0,b:false};let conn=null,raw=null,g=null,ref=null,started=false,wake=null,phys=90,rot=0;
+// tilt needed for full deflection (degrees) at each sensitivity level, and the direction of each axis. Saved on the phone.
+const SENS=[{n:'נמוכה',p:45,r:55},{n:'בינונית',p:35,r:45},{n:'גבוהה',p:25,r:35}];let sens=0,flipP=1,flipR=1;
+const ls=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:+v}catch(e){return d}},sv=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+sens=cl(ls('bizjet-sens',0),0,2);flipP=ls('bizjet-flipP',1)<0?-1:1;flipR=ls('bizjet-flipR',1)<0?-1:1;
 const status=(t,on)=>{$('st').textContent=t;$('dot').className=on?'on':''};
 if(!id)$('ovp').textContent='פתח את הדף הזה דרך סריקת הקוד שמופיע במשחק ("חיבור אייפון כשלט").';
 const pageAngle=()=>{const a=(screen.orientation&&screen.orientation.angle!=null?screen.orientation.angle:window.orientation)||0;return(a+360)%360};
@@ -89,11 +94,16 @@ function onMotion(e){const a=e.accelerationIncludingGravity;if(!a||a.x==null)ret
  g=phys==90?{r:-raw.y,u:raw.x,z:raw.z}:{r:raw.y,u:-raw.x,z:raw.z}}
 // roll: how far the right hand drops, like turning a wheel; pitch: how far the screen leans back from upright
 const angles=()=>({roll:Math.asin(cl(g.r,-1,1))*57.3,pitch:Math.atan2(-g.z,-g.u)*57.3});
-function tick(){if(g){const a=angles();if(!ref)ref=a;let dp=a.pitch-ref.pitch;if(dp>180)dp-=360;if(dp<-180)dp+=360;const dz=v=>Math.abs(v)<.04?0:(v-Math.sign(v)*.04)/.96;
-  S.p=flip*dz(cl(dp/PITCH_RANGE,-1,1));S.r=flip*dz(cl((a.roll-ref.roll)/ROLL_RANGE,-1,1));const b=$('att');$('ball').style.transform=`translate(${S.r*(b.clientWidth/2-16)}px,${S.p*(b.clientHeight/2-16)}px)`}
+function tick(){if(g){const a=angles(),L=SENS[sens];if(!ref)ref=a;let dp=a.pitch-ref.pitch;if(dp>180)dp-=360;if(dp<-180)dp+=360;
+  // dead zone around the centre, then a soft curve so small tilts give fine control
+  const shape=v=>{const m=Math.abs(v);if(m<.07)return 0;const u=(m-.07)/.93;return Math.sign(v)*u*(.45+.55*u)};
+  // leaning the top of the phone away from you pushes the nose down; leaning it back towards you pulls the nose up
+  S.p=-flipP*shape(cl(dp/L.p,-1,1));S.r=flipR*shape(cl((a.roll-ref.roll)/L.r,-1,1));const b=$('att');$('ball').style.transform=`translate(${S.r*(b.clientWidth/2-16)}px,${S.p*(b.clientHeight/2-16)}px)`}
  if(conn&&conn.open)conn.send({p:+S.p.toFixed(3),r:+S.r.toFixed(3),y:+S.y.toFixed(3),th:+S.th.toFixed(3),b:S.b})}
 $('cal').addEventListener('pointerdown',()=>{if(g)ref=angles()});
-$('inv').addEventListener('pointerdown',()=>{flip=-flip;$('inv').classList.toggle('act',flip<0);try{localStorage.setItem('bizjet-flip',flip<0?'1':'0')}catch(e){}});$('inv').classList.toggle('act',flip<0);
+const tog=(id,get,set,key)=>{const e=$(id),show=()=>e.classList.toggle('act',get()<0);e.addEventListener('pointerdown',()=>{set(-get());sv(key,get());show()});show()};
+tog('invP',()=>flipP,v=>flipP=v,'bizjet-flipP');tog('invR',()=>flipR,v=>flipR=v,'bizjet-flipR');
+const showSens=()=>$('sens').innerHTML='רגישות<br>'+SENS[sens].n;$('sens').addEventListener('pointerdown',()=>{sens=(sens+1)%3;sv('bizjet-sens',sens);showSens()});showSens();
 // touch position inside a control, in the yoke's own (unrotated) axes: fx 0..1 left to right, fy 0..1 bottom to top
 function local(e,el){const t=-rot*Math.PI/180,x=e.clientX-innerWidth/2,y=e.clientY-innerHeight/2,lx=x*Math.cos(t)-y*Math.sin(t)+app.offsetWidth/2,ly=x*Math.sin(t)+y*Math.cos(t)+app.offsetHeight/2;
  return{fx:cl((lx-el.offsetLeft)/el.offsetWidth,0,1),fy:cl(1-(ly-el.offsetTop)/el.offsetHeight,0,1)}}
