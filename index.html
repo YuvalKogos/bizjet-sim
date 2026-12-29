@@ -2,10 +2,9 @@
 <html dir="rtl" lang="he">
 <head>
 <meta charset="utf-8">
-<title>סימולטור מטוס מנהלים</title>
-<meta name="claude:search" content="משחק סימולטור טיסה תלת־ממדי בדפדפן: מטוס מנהלים סילוני שממריא ונוחת על מסלול בעולם קטן של דשא, גבעות, ים ועיירה. שולטים במקלדת או בג׳ויסטיק בהגאים, במנועים, במדפים ובכן הנסע, עם מודל טיסה פיזיקלי הכולל הזדקרות, אפקט קרקע וכשל מנוע. Business jet flight simulator, 3D flying game.">
+<title>סימולטור טיסה</title>
+<meta name="claude:search" content="משחק סימולטור טיסה תלת־ממדי בדפדפן: מטוס מנהלים סילוני או מטוס תובלה C-130 עם ארבעה מנועי טורבו־פרופ, שממריא ונוחת על מסלול בעולם קטן של דשא, גבעות, ים ועיירה. שולטים במקלדת או בג׳ויסטיק בהגאים, במנועים, במדפים ובכן הנסע, עם מודל טיסה פיזיקלי הכולל הזדקרות, אפקט קרקע וכשל מנוע. Business jet flight simulator, 3D flying game.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}html,body{height:100%}
 body{margin:0;overflow:hidden;background:#9cc3ea;font-family:Heebo,'Open Sans',Arial,sans-serif;color:#fff;user-select:none}
@@ -20,12 +19,12 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 #help{right:20px;top:20px;font-size:14px;line-height:1.85;font-weight:600}
 #cfgBtn{position:absolute;left:20px;top:20px;pointer-events:auto;font:600 14px Heebo,Arial,sans-serif;color:#fff;background:#0b1a2a99;border:1px solid #fff6;border-radius:10px;padding:8px 14px;cursor:pointer}
 #linkBtn{position:absolute;left:20px;top:64px;pointer-events:auto;font:600 14px Heebo,Arial,sans-serif;color:#fff;background:#0b1a2a99;border:1px solid #fff6;border-radius:10px;padding:8px 14px;cursor:pointer}#linkBtn.ok{border-color:#4ee06a;color:#4ee06a}
-#link{position:fixed;inset:0;background:#0b1a2ab8;display:none;align-items:center;justify-content:center;text-align:center}
+#link{position:fixed;inset:0;z-index:6;background:#0b1a2ab8;display:none;align-items:center;justify-content:center;text-align:center}
 #link .box{background:#10263a;border-radius:14px;padding:22px 26px;width:min(430px,92vw)}#link h2{margin:0 0 6px;font-size:22px}#link p{margin:0 0 12px;font-size:14px;line-height:1.5;opacity:.9}
 #linkQr{width:min(250px,60vw);margin:0 auto 10px;background:#fff;border-radius:10px;padding:6px;line-height:0}#linkQr svg{width:100%;height:auto}
 #linkSt{font-weight:700;min-height:22px}#linkSt.ok{color:#4ee06a}#linkUrl{font-size:11px;opacity:.6;direction:ltr;word-break:break-all;margin:6px 0 14px}
 #linkClose{font:700 15px Heebo,Arial,sans-serif;color:#0b1a2a;background:#ffb43a;border:0;border-radius:10px;padding:9px 26px;cursor:pointer}
-#cfg{position:fixed;inset:0;background:#0b1a2ab8;display:none;align-items:center;justify-content:center}
+#cfg{position:fixed;inset:0;z-index:6;background:#0b1a2ab8;display:none;align-items:center;justify-content:center}
 #cfg .box{background:#10263a;border-radius:14px;padding:20px 24px;width:min(760px,94vw);max-height:92vh;overflow:auto;font-size:14px}
 #cfg h2{margin:0 0 4px;font-size:22px}#cfg h3{margin:16px 0 6px;font-size:15px;color:#ffb43a}
 #cfg .row{display:flex;align-items:center;gap:10px;padding:3px 0}#cfg .row>span:first-child{flex:0 0 150px}
@@ -34,13 +33,24 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 #cfg button.on{background:#ffb43a;color:#0b1a2a}#cfg .meter{flex:1;height:8px;background:#fff2;border-radius:4px;position:relative;direction:ltr}#cfg .meter i{position:absolute;top:0;bottom:0;width:4px;margin-left:-2px;background:#ffb43a;border-radius:2px}
 #cfg label{display:flex;align-items:center;gap:4px;font-size:12px}#padst{opacity:.9;margin:2px 0 0}
 #cfg .foot{display:flex;gap:10px;margin-top:18px}#cfg .foot button{padding:8px 18px;font-size:14px;direction:rtl}
+#data{position:fixed;inset:0;z-index:6;background:#0b1a2ab8;display:none;align-items:center;justify-content:center}
+#data .box{background:#10263a;border-radius:14px;padding:20px 24px;width:min(620px,94vw);max-height:92vh;overflow:auto;font-size:15px}
+#data h2{margin:0 0 10px;font-size:22px}#data .tabs{display:flex;gap:8px;margin-bottom:8px}#data button{font:600 14px Heebo,Arial,sans-serif;color:#fff;background:#1d4263;border:1px solid #fff4;border-radius:8px;padding:7px 16px;cursor:pointer}#data button.on{background:#ffb43a;color:#0b1a2a}
+#data table{width:100%;border-collapse:collapse}#data th{text-align:right;color:#ffb43a;font-size:14px;padding:12px 0 4px}#data td{padding:5px 0;border-bottom:1px solid #fff2}#data td:nth-child(2){width:110px;font-size:17px;direction:ltr;text-align:right;font-variant-numeric:tabular-nums}#data td:nth-child(3){opacity:.8;font-size:13px}
+#data p{margin:12px 0 0;line-height:1.5}#data p.dim{opacity:.7;font-size:13px}#data .foot{margin-top:16px}
 #msg{position:absolute;top:110px;left:50%;transform:translateX(-50%);font-size:26px;font-weight:700;background:#0b1a2ab0;padding:8px 26px;border-radius:12px;white-space:nowrap;display:none}
 #msg.w{background:#a31515d0}
 .bar{position:absolute;bottom:34px;width:18px;height:74px;border:2px solid #fffc;border-radius:5px;overflow:hidden}.bar i{position:absolute;bottom:0;left:0;right:0;background:#ffb43a}
 .bar.off i{background:#e04545}
-#start{position:fixed;inset:0;background:#0b1a2acc;display:flex;align-items:center;justify-content:center;text-align:center}
-#start div{max-width:560px;padding:24px}#start h1{font-size:40px;margin:0 0 10px}#start p{font-size:18px;line-height:1.6;margin:0 0 22px;opacity:.92}
-#go{font:700 22px Heebo,Arial,sans-serif;color:#0b1a2a;background:#ffb43a;border:0;border-radius:12px;padding:12px 40px;cursor:pointer}
+#start{position:fixed;inset:0;z-index:5;background:#0b1a2ae0;display:flex;align-items:center;justify-content:center;text-align:center;overflow:auto}
+#start>div{width:min(820px,94vw);padding:20px}#start h1{font-size:40px;margin:0 0 4px}#start h2{font-size:17px;font-weight:600;margin:0 0 16px;opacity:.85}#start p{font-size:16px;line-height:1.6;margin:14px 0 18px;opacity:.92}
+#planes{display:flex;gap:16px;justify-content:center;flex-wrap:wrap}
+.pl{flex:1 1 300px;max-width:380px;font:inherit;color:#fff;background:#10263a;border:3px solid #fff3;border-radius:14px;padding:0 0 12px;cursor:pointer;overflow:hidden;display:flex;flex-direction:column;gap:2px}
+.pl img{width:100%;aspect-ratio:1.75;object-fit:cover;display:block;background:#8fbfe8;margin-bottom:8px}.pl b{font-size:20px}.pl span{font-size:13px;opacity:.85;padding:0 10px}
+.pl.on{border-color:#ffb43a;box-shadow:0 0 0 3px #ffb43a55}.pl.on b::after{content:" ✓";color:#ffb43a}
+#startBtns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;align-items:center}
+#startBtns button{font:600 16px Heebo,Arial,sans-serif;color:#fff;background:#1d4263;border:1px solid #fff5;border-radius:12px;padding:11px 20px;cursor:pointer}
+#startBtns #go{font:700 22px Heebo,Arial,sans-serif;color:#0b1a2a;background:#ffb43a;border:0;padding:12px 40px}
 @media (max-height:640px){.big{font-size:36px}#help{font-size:12px;line-height:1.6}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -50,18 +60,18 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 <div id="hud">
  <div id="msg"></div>
  <div class="p" id="help"></div>
- <button id="cfgBtn">⚙ שליטה וג׳ויסטיק</button>
+ <button id="cfgBtn">⚙ הגדרות</button>
  <button id="linkBtn">📱 חיבור אייפון כשלט</button>
  <div class="p" style="left:20px;bottom:20px;width:250px"><div class="l">מהירות</div><div class="big"><span id="kt">0</span><small>kt</small></div><div class="mid"><span id="kmh" style="font-size:22px">0</span> <span dir="rtl">קמ״ש</span></div></div>
- <div class="p" style="left:282px;bottom:20px;width:150px;height:142px"><div class="l">מנועים</div>
-  <div class="bar" style="left:22px"><i id="b0"></i></div><div class="bar" id="e1" style="left:66px"><i id="b1"></i></div><div class="bar" id="e2" style="left:110px"><i id="b2"></i></div>
-  <div style="position:absolute;bottom:8px;left:0;right:0;font-size:12px;font-weight:700;direction:ltr"><span style="position:absolute;left:14px;bottom:0" id="t0">0%</span><span style="position:absolute;left:68px;bottom:0">L</span><span style="position:absolute;left:112px;bottom:0">R</span></div></div>
+ <div class="p" id="engP" style="left:282px;bottom:20px;width:150px;height:142px"><div class="l">מנועים</div>
+  <div class="bar" style="left:22px"><i id="b0"></i></div><span style="position:absolute;left:14px;bottom:8px;font-size:12px;font-weight:700;direction:ltr" id="t0">0%</span><div id="engB" style="direction:ltr"></div></div>
  <div class="p" style="right:20px;bottom:20px;width:250px"><div class="l">גובה</div><div class="big" style="text-align:right"><span id="alt">0</span><small>ft</small></div><div class="mid"><span id="vs" style="font-size:22px">0</span> <span>ft/min</span></div></div>
- <div class="p" id="st" style="right:282px;bottom:20px;width:230px">מדפים: <b dir="ltr" id="sf">20°</b> &nbsp; כן נסע: <b id="sg">למטה</b><br>ספוילרים: <b id="ss">סגורים</b><br>עומס: <b dir="ltr" id="sn">1.0 G</b> &nbsp; ז״ה: <b dir="ltr" id="sa">0°</b><br>כיוון: <b dir="ltr" id="sh">090°</b> &nbsp; קיזוז: <b dir="ltr" id="sk">0</b><br><span id="sx"></span></div>
+ <div class="p" id="st" style="right:282px;bottom:20px;width:230px">מדפים: <b dir="ltr" id="sf">20°</b> &nbsp; כן נסע: <b id="sg">למטה</b><br><span id="ssL">ספוילרים</span>: <b id="ss">סגורים</b><br>עומס: <b dir="ltr" id="sn">1.0 G</b> &nbsp; ז״ה: <b dir="ltr" id="sa">0°</b><br>כיוון: <b dir="ltr" id="sh">090°</b> &nbsp; קיזוז: <b dir="ltr" id="sk">0</b><br><span id="sx"></span></div>
 </div>
 <div id="cfg"><div class="box" id="cfgBox"></div></div>
-<div id="link"><div class="box"><h2>חיבור אייפון כשלט</h2><p>סרוק את הקוד במצלמת האייפון ופתח את הקישור בספארי. הטיית הטלפון תשלוט בהגאים, ועל המסך יהיו מצערת, הגה כיוון, מדפים, כן נסע ובלמים.</p><div id="linkQr"></div><div id="linkSt"></div><div id="linkUrl"></div><button id="linkClose">סגור</button></div></div>
-<div id="start"><div><h1>סימולטור מטוס מנהלים</h1><p>אתה על מסלול 09, מדפים 20°. הגבר מנוע עם ↑, וב־160 קשר משוך את האף עם S. המקשים מופיעים בפינה. אפשר לחבר ג׳ויסטיק USB ולשנות את השליטה בכפתור ״שליטה וג׳ויסטיק״.</p><button id="go">התחל טיסה</button></div></div>
+<div id="data"><div class="box" id="dataBox"></div></div>
+<div id="link"><div class="box"><h2>חיבור אייפון כשלט</h2><p>האייפון והמחשב צריכים להיות באותה רשת Wi-Fi. סרוק את הקוד במצלמת האייפון ופתח את הקישור בספארי. הטיית הטלפון שולטת בהגאים, ועל המסך יש מצערת, הגה כיוון, מדפים, כן נסע ובלמים. גרירה על התצוגה שבמרכז ההגה מסובבת את המבט.</p><div id="linkQr"></div><div id="linkSt"></div><div id="linkUrl"></div><button id="linkClose">סגור</button></div></div>
+<div id="start"><div><h1>סימולטור טיסה</h1><h2>בחר מטוס</h2><div id="planes"></div><p id="startTip"></p><div id="startBtns"><button id="startCfg">⚙ הגדרות</button><button id="startData">📋 נתוני טיסה</button><button id="go">התחל טיסה</button><button id="startLink">📱 חיבור אייפון כשלט</button></div></div></div>
 <script type="module" src="game.js"></script>
 </body>
 </html>

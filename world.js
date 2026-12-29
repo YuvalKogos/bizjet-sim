@@ -17,7 +17,7 @@ vec3 n=normalize(d);float h=max(n.y,0.),k=max(dot(n,s),0.);vec3 hz=vec3(.56,.79,
 }`}));sky.renderOrder=-10;
  {const s=new T.Scene();s.add(sky);const gg=new T.Mesh(new T.CircleGeometry(40000,40),new T.MeshBasicMaterial({color:0x55703a}));gg.rotation.x=-Math.PI/2;gg.position.y=-40;s.add(gg);sc.environment=new T.PMREMGenerator(renderer).fromScene(s,0,1,60000).texture;sc.environmentIntensity=1}
  sc.add(sky);sc.fog=new T.FogExp2(new T.Color().setRGB(.56,.79,1.0),.00005);
- const L=new T.DirectionalLight(0xfff4e2,4.3);L.castShadow=true;L.shadow.mapSize.set(2048,2048);Object.assign(L.shadow.camera,{left:-24,right:24,top:24,bottom:-24,near:1,far:400});L.shadow.bias=-.0005;L.shadow.normalBias=.04;sc.add(L,L.target);sc.add(new T.HemisphereLight(0xcfe4ff,0x7d9455,.8));
+ const L=new T.DirectionalLight(0xfff4e2,4.3);L.castShadow=true;L.shadow.mapSize.set(2048,2048);Object.assign(L.shadow.camera,{left:-30,right:30,top:30,bottom:-30,near:1,far:400});L.shadow.bias=-.0005;L.shadow.normalBias=.04;sc.add(L,L.target);sc.add(new T.HemisphereLight(0xcfe4ff,0x7d9455,.8));
  let seed=7;const R=()=>(seed=(seed*16807)%2147483647)/2147483647;
  const tex=(n,f,rep)=>{const c=document.createElement('canvas');c.width=c.height=n;const g=c.getContext('2d');f(g,n);const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.colorSpace=T.SRGBColorSpace;t.anisotropy=16;t.repeat.set(...rep);return t};
  const wrap=(n,x,y,d)=>{for(const a of[-n,0,n])for(const b of[-n,0,n])if(x+a>-60&&x+a<n+60&&y+b>-60&&y+b<n+60)d(x+a,y+b)};
